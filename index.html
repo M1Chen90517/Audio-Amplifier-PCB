@@ -1,0 +1,25 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>桥接功放实验</title>
+<style>body{background:#091726;color:#e4f3ff;max-width:900px;margin:5vh auto;padding:14px;font:17px/1.7 system-ui}small,output{color:#66dfc5}svg{background:#15283d;border-radius:14px;width:100%}input,select,button{accent-color:#66dfc5;font:inherit;padding:6px;margin:6px}img{width:100%;max-width:580px}output{display:block;font:22px monospace;margin:16px 0}</style>
+<small>PCB LAB　 /　 TDA7052A</small><h1>为什么扬声器两端都在变化？</h1>
+<label>单端交流峰值 <input type=range min=0 max=2 value=1 step=.05><b></b></label>
+<label>负载 <select><option>8</option><option>16</option><option>32</option></select> Ω</label><button>暂停</button>
+<p style="color:#6adaca">绿线 J2.1　<span style="color:#ffae68">橙线 J2.2</span>　<span style="color:#fff">白线 两端电压差</span></p>
+<svg viewBox="0 0 720 310"><path d="M0 155H720" stroke="#57708a"/><g></g></svg>
+<output></output><p>仅画交流分量。两端等幅反相，差分峰值为单端的两倍。理想模型忽略电源限制、削顶和发热，不能据此判断板卡额定功率。</p>
+<img src="layout.webp" alt="PCB 布局预览">
+<script src="bridge.js"></script><script>
+const $=s=>document.querySelector(s);
+let play=true,phase=0;
+function draw(){
+ const a=+$('input').value,r=+$('select').value,p=bridge(a,r,phase);
+ $('b').textContent=a.toFixed(2)+' V';
+ $('output').textContent=p.rms.toFixed(3)+' V RMS　'+p.power.toFixed(3)+' W';
+ $('g').innerHTML=['plus','minus','diff'].map((key,i)=>{
+ let d='';
+ for(let x=0;x<=720;x+=2)d+=(x?'L':'M')+x+' '+(155-35*bridge(a,r,phase+x*Math.PI/180)[key]);
+ return '<path d="'+d+'" fill="none" stroke="'+['#6adaca','#ffae68','#fff'][i]+'" stroke-width="3"/>';
+ }).join('');
+}
+$('button').onclick=()=>{play=!play;$('button').textContent=play?'暂停':'继续'};
+$('input').oninput=$('select').onchange=draw;draw();setInterval(()=>{if(play){phase+=0.065;draw()}},45);
+</script></html>
